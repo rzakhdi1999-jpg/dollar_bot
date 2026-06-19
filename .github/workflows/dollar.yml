@@ -1,0 +1,21 @@
+name: Dollar Price Bot
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # هر روز ساعت 6 صبح UTC
+  workflow_dispatch:
+
+jobs:
+  send-message:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get Dollar Price
+        run: |
+          PRICE=$(curl -s https://api.exchangerate.host/latest?base=USD&symbols=IRR | jq '.rates.IRR')
+          echo "PRICE=$PRICE" >> $GITHUB_ENV
+
+      - name: Send Telegram Message
+        run: |
+          TEXT="📊 قیمت دلار امروز:%0A💵 $PRICE ریال%0A%0Aخدی استور"
+          curl -s "https://api.telegram.org/bot${{ secrets.BOT_TOKEN }}/sendMessage?chat_id=${{ secrets.CHAT_ID }}&text=$TEXT"
